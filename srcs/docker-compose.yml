@@ -1,0 +1,51 @@
+services:
+  nginx:
+    restart: on-failure
+    build: requirements/nginx
+    command: [ "./usr/local/bin/entrypoint.sh" ]
+    volumes: [ "site:/srv/www/wordpress" ]
+    ports: [ "443:443" ]
+    env_file: .env
+    networks: [ "network" ]
+    depends_on: [ "wordpress" ]
+
+  wordpress:
+    restart: on-failure
+    build: requirements/wordpress
+    command: [ "./usr/local/bin/entrypoint.sh" ]
+    volumes: [ "site:/srv/www/wordpress" ]
+    env_file: .env
+    secrets:
+      - db_user_password
+      - wp_user_password
+      - wp_admin_password
+    networks: [ "network" ]
+    depends_on: [ "mariadb" ]
+
+  mariadb:
+    restart: on-failure
+    build: requirements/mariadb
+    command: [ "./usr/local/bin/entrypoint.sh" ]
+    volumes: [ "db:/var/lib/mysql" ]
+    env_file: .env
+    secrets:
+      - db_user_password
+      - db_root_password
+    networks: [ "network" ]
+
+volumes:
+  site:
+  db:
+
+secrets:
+  db_root_password:
+    file: ../secrets/db_root_password.txt
+  wp_admin_password:
+    file: ../secrets/wp_admin_password.txt
+  db_user_password:
+    file: ../secrets/db_user_password.txt
+  wp_user_password:
+    file: ../secrets/wp_user_password.txt
+
+networks:
+  network:

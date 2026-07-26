@@ -1,0 +1,24 @@
+error_log /dev/stderr;
+access_log /dev/stdout;
+
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+
+    ssl_certificate ssl/${DOMAIN_NAME}.crt;
+    ssl_certificate_key ssl/${DOMAIN_NAME}.key;
+
+    root ${WORDPRESS_DIR};
+    server_name ${DOMAIN_NAME};
+    
+    location / {
+        try_files $uri $uri /index.php?$args;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass wordpress:9000;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+}
