@@ -4,7 +4,7 @@ cd /srv/www/wordpress
 
 MYSQL_USER_PASSWORD=$(cat /run/secrets/db_user_password)
 echo "Waiting for database connection..."
-while ! php -r "mysqli_connect('${MYSQL_HOSTNAME}', '${MYSQL_USERNAME}', '${MYSQL_USER_PASSWORD}');" 2>/dev/null; do
+while ! php -r "mysqli_connect('${WP_DATABASE_HOST}', '${WP_DATABASE_USER}', '${MYSQL_USER_PASSWORD}');" 2>/dev/null; do
     sleep 1
 done
 
@@ -14,10 +14,10 @@ if [ ! -f /srv/www/wordpress/wp-config.php ]; then
 
     echo "Configuring wordpress..."
     wp --allow-root config create \
-        --dbname=${MYSQL_DATABASE} \
-        --dbuser=${MYSQL_USERNAME} \
+        --dbname=${WP_DATABASE_NAME} \
+        --dbuser=${WP_DATABASE_USER} \
         --dbpass=${MYSQL_USER_PASSWORD} \
-        --dbhost=${MYSQL_HOSTNAME}
+        --dbhost=${WP_DATABASE_HOST}
 fi
 
 if ! wp --allow-root core is-installed 2>/dev/null; then
@@ -38,6 +38,14 @@ if ! wp --allow-root core is-installed 2>/dev/null; then
         ${WP_USER_EMAIL} \
         --role="editor" \
         --user_pass=${WP_USER_PASSWORD}
+
+    WP_REDIS_PASSWORD=$(cat /run/secrets/redis_user_password)
+    echo "Configuring redis..." 
+    wp --allow-root config set WP_REDIS_HOST ${WP_REDIS_HOST}
+    wp --allow-root config set WP_REDIS_PORT ${WP_REDIS_PORT} --raw
+    wp --allow-root config set WP_REDIS_PASSWORD ${WP_REDIS_PASSWORD}
+    wp --allow-root plugin install redis-cache --activate
+    wp --allow-root redis enable
 fi
 
 echo "Starting php-fpm..."

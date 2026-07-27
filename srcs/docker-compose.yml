@@ -1,41 +1,60 @@
 services:
   nginx:
+    env_file: .env
     restart: on-failure
     build: requirements/nginx
     command: [ "./usr/local/bin/entrypoint.sh" ]
     volumes: [ "site:/srv/www/wordpress" ]
-    ports: [ "443:443" ]
-    env_file: .env
-    networks: [ "network" ]
     depends_on: [ "wordpress" ]
+    networks: [ "network" ]
+    ports: [ "443:443" ]
 
   wordpress:
+    env_file: .env
     restart: on-failure
     build: requirements/wordpress
     command: [ "./usr/local/bin/entrypoint.sh" ]
     volumes: [ "site:/srv/www/wordpress" ]
-    env_file: .env
+    depends_on: [ "mariadb" ]
+    networks: [ "network" ]
     secrets:
       - db_user_password
       - wp_user_password
       - wp_admin_password
-    networks: [ "network" ]
-    depends_on: [ "mariadb" ]
+      - redis_user_password
 
   mariadb:
+    env_file: .env
     restart: on-failure
     build: requirements/mariadb
     command: [ "./usr/local/bin/entrypoint.sh" ]
     volumes: [ "db:/var/lib/mysql" ]
-    env_file: .env
+    networks: [ "network" ]
     secrets:
       - db_user_password
       - db_root_password
-    networks: [ "network" ]
 
+  redis:
+    build: requirements/bonus/redis/
+    command: [ "./usr/local/bin/entrypoint.sh" ]
+    networks: [ "network" ]
+    secrets:
+      - redis_user_password
+
+  
 volumes:
   site:
+    # driver: local
+    # driver_opts:
+    #   type: none
+    #   o: bind
+    #   device: /home/yourlogin/data/wordpress
   db:
+    # driver: local
+    # driver_opts:
+    #   type: none
+    #   o: bind
+    #   device: /home/yourlogin/data/wordpress
 
 secrets:
   db_root_password:
@@ -46,6 +65,8 @@ secrets:
     file: ../secrets/db_user_password.txt
   wp_user_password:
     file: ../secrets/wp_user_password.txt
+  redis_user_password:
+    file: ../secrets/redis_user_password.txt
 
 networks:
   network:
