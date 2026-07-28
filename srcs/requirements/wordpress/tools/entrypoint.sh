@@ -39,14 +39,22 @@ if ! wp --allow-root core is-installed 2>/dev/null; then
         --role="editor" \
         --user_pass=${WP_USER_PASSWORD}
 
-    WP_REDIS_PASSWORD=$(cat /run/secrets/redis_user_password)
+    REDIS_PASSWORD=$(cat /run/secrets/redis_password)
     echo "Configuring redis..." 
-    wp --allow-root config set WP_REDIS_HOST ${WP_REDIS_HOST}
-    wp --allow-root config set WP_REDIS_PORT ${WP_REDIS_PORT} --raw
-    wp --allow-root config set WP_REDIS_PASSWORD ${WP_REDIS_PASSWORD}
+    wp --allow-root config set WP_REDIS_HOST ${REDIS_HOST}
+    wp --allow-root config set WP_REDIS_PORT ${REDIS_PORT} --raw
+    wp --allow-root config set WP_REDIS_PASSWORD ${REDIS_PASSWORD}
     wp --allow-root plugin install redis-cache --activate
     wp --allow-root redis enable
+
+    wp --allow-root option update permalink_structure "/%postname%/"
+    wp --allow-root rewrite flush
+    wp --allow-root theme activate twentytwentyfour
+
+    chown -R www-data:www-data /srv/www/wordpress
 fi
+
+
 
 echo "Starting php-fpm..."
 exec php-fpm8.4 -F

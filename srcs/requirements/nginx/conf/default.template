@@ -1,26 +1,64 @@
-error_log /dev/stderr;
-access_log /dev/stdout;
-
 server {
-    listen 443 ssl default_server;
-    listen [::]:443 ssl default_server;
-
-    ssl_certificate ssl/${DOMAIN_NAME}.crt;
-    ssl_certificate_key ssl/${DOMAIN_NAME}.key;
-
-    root ${WORDPRESS_DIR};
-    server_name ${DOMAIN_NAME};
+    listen 443 ssl http2 default_server;
+    listen [::]:443 ssl http2 default_server;
     
-    index index.php index.html;
+    server_name ${DOMAIN_NAME};
+    root ${WORDPRESS_DIR};
+    index index.php index.html index.htm;
+
+    ssl_certificate /etc/nginx/ssl/${DOMAIN_NAME}.crt;
+    ssl_certificate_key /etc/nginx/ssl/${DOMAIN_NAME}.key;
+
+    ssl_prefer_server_ciphers on;
+    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384;
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer-when-downgrade" always;
+    add_header Content-Security-Policy "default-src 'self' http: https: data: blob: 'unsafe-inline' 'unsafe-eval';" always;
 
     location / {
         try_files $uri $uri/ /index.php?$args;
     }
 
     location ~ \.php$ {
-        include snippets/fastcgi-php.conf;
+        fastcgi_split_path_info ^(.+\.php)(/.+)$;
         fastcgi_pass wordpress:9000;
-        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_index index.php;
         include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param PATH_INFO $fastcgi_path_info;
+        
+        fastcgi_read_timeout 60s;
+        fastcgi_send_timeout 60s;
+    }
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+
+    location /adminer/ {
+        proxy_pass http://adminer/adminer/;
+    }
+
+    location /redis/ {
+        proxy_pass http://redis-commander:8081/;
+    }
+
+    location /static/ {
+        proxy_pass http://static-site:5000/;
+    }
+
+    location ~ /\. {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
+    location ~* /(?:uploads|files)/.*\.php$ {
+        deny all;
     }
 }
