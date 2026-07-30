@@ -1,7 +1,9 @@
 FROM debian:stable
 
+WORKDIR /app
+
 RUN apt-get update && apt-get install -y python3-flask
 
-COPY app/ /app
+COPY app/ .
 
-WORKDIR /app
+CMD ["flask", "run", "--host=0.0.0.0"]

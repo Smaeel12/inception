@@ -1,12 +1,64 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <title>My Resume</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INCEPTION // INFRASTRUCTURE MONITOR</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
-    <h1>here will be a resume</h1>
+    <div class="grid-overlay"></div>
+    <div class="terminal-container">
+        <header class="navbar">
+            <div class="logo">
+                <span class="pulse-icon"></span>
+                <strong>42 // INCEPTION</strong> <span class="dim">SYS_MONITOR v5.3</span>
+            </div>
+            <div class="status-pill">NET: inception_network // BRIDGE</div>
+        </header>
+
+        <main>
+            <section class="hero">
+                <h1>DOCKER ORCHESTRATION <span class="highlight">ACTIVE</span></h1>
+                <p>Click any container node below to inspect runtime architecture and routing rules.</p>
+            </section>
+
+            <div class="cards-grid">
+                {% for service in services %}
+                <div class="node-card" style="--accent-color: {{ service.color }};"
+                    onclick="inspectNode('{{ service.name }}', '{{ service.desc }}', '{{ service.port }}')">
+                    <div class="card-header">
+                        <h3>{{ service.name }}</h3>
+                        <span class="badge">{{ service.status }}</span>
+                    </div>
+                    <p class="desc">{{ service.desc }}</p>
+                    <div class="card-footer">
+                        <code>PORT // {{ service.port }}</code>
+                        <span class="inspect-hint">INSPECT &rarr;</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <section class="terminal-panel">
+                <div class="terminal-header">
+                    <span>TERMINAL OUTPUT // SYSTEM LOGS</span>
+                    <button class="clear-btn" onclick="clearLogs()">CLEAR</button>
+                </div>
+                <div id="log-screen" class="log-screen">
+                    <p class="log-entry">[SYSTEM] Infrastructure dashboard initialized successfully.</p>
+                    <p class="log-entry">[NETWORK] DNS mapping resolved across all active containers.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>42 CURRICULUM &bull; MANDATORY + BONUS DEFENSE ARCHITECTURE</p>
+        </footer>
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 
 </html>

@@ -8,3 +8,5 @@ COPY conf/www.conf /etc/php/8.4/fpm/pool.d/www.conf
 
 COPY tools/entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

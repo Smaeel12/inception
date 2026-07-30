@@ -3,7 +3,6 @@ services:
     env_file: .env
     restart: on-failure
     build: requirements/nginx
-    command: [ "/usr/local/bin/entrypoint.sh" ]
     volumes: [ "site:/srv/www/wordpress" ]
     depends_on: [ "wordpress" ]
     networks: [ "network" ]
@@ -13,7 +12,6 @@ services:
     env_file: .env
     restart: on-failure
     build: requirements/wordpress
-    command: [ "/usr/local/bin/entrypoint.sh" ]
     volumes: [ "site:/srv/www/wordpress" ]
     depends_on: [ "mariadb" ]
     networks: [ "network" ]
@@ -27,7 +25,6 @@ services:
     env_file: .env
     restart: on-failure
     build: requirements/mariadb
-    command: [ "/usr/local/bin/entrypoint.sh" ]
     volumes: [ "db:/var/lib/mysql" ]
     networks: [ "network" ]
     secrets:
@@ -35,26 +32,38 @@ services:
       - db_root_password
 
   redis:
+    env_file: .env
+    restart: on-failure
     build: requirements/bonus/redis/
-    command: [ "/usr/local/bin/entrypoint.sh" ]
     networks: [ "network" ]
     secrets:
       - redis_password
 
-  static-site:
-    build: requirements/bonus/static-site/
-    command: [ "flask", "run", "--host=0.0.0.0" ]
+  ftp-server:
+    env_file: .env
+    restart: on-failure
+    build: requirements/bonus/ftp-server/
     networks: [ "network" ]
+    volumes: [ "site:/srv/ftp" ]
+    ports: ["21:21", "40000-40005:40000-40005"]
+
+  static-site:
+    env_file: .env
+    restart: on-failure
+    build: requirements/bonus/static-site/
+    networks: [ "network" ]
+    ports: ["5000:5000"]
 
   adminer:
+    env_file: .env
+    restart: on-failure
     build: requirements/bonus/adminer/
-    command: [ "apache2ctl", "-D", "FOREGROUND", "-c", "ServerName adminer" ]
     networks: [ "network" ]
 
   redis-commander:
     env_file: .env
+    restart: on-failure
     build: requirements/bonus/redis-commander/
-    command: [ "/usr/local/bin/entrypoint.sh" ]
     networks: [ "network" ]
     secrets:
       - redis_password
