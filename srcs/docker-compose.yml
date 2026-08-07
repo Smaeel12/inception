@@ -44,7 +44,7 @@ services:
     restart: on-failure
     build: requirements/bonus/ftp-server/
     networks: [ "network" ]
-    volumes: [ "site:/srv/ftp" ]
+    volumes: [ "site:/srv/ftp/wordpress" ]
     ports: ["21:21", "40000-40005:40000-40005"]
 
   static-site:

@@ -6,7 +6,7 @@ GREEN  := \033[32m
 RED    := \033[31m
 RESET  := \033[0m
 
-.DEFAULT_GOAL := help
+.DEFAULT_GOAL := all
 
 .PHONY: help
 help: ## Print this help message

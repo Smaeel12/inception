@@ -9,6 +9,7 @@ server {
     root ${WORDPRESS_DIR};
     index index.php index.html index.htm;
 
+    ssl_protocols TLSv1.2 TLSv1.3;
     ssl_certificate /etc/nginx/ssl/${DOMAIN_NAME}.crt;
     ssl_certificate_key /etc/nginx/ssl/${DOMAIN_NAME}.key;
 
