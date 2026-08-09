@@ -43,7 +43,7 @@ if ! wp --allow-root core is-installed 2>/dev/null; then
     echo "Configuring redis..." 
     wp --allow-root config set WP_REDIS_HOST ${REDIS_HOST}
     wp --allow-root config set WP_REDIS_PORT ${REDIS_PORT} --raw
-    wp --allow-root config set WP_REDIS_PASSWORD ${REDIS_PASSWORD}
+    wp --allow-root --quiet config set WP_REDIS_PASSWORD ${REDIS_PASSWORD}
     wp --allow-root plugin install redis-cache --activate
     wp --allow-root redis enable
 
