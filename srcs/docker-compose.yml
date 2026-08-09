@@ -1,5 +1,6 @@
 services:
   nginx:
+    image: "nginx"
     env_file: .env
     restart: on-failure
     build: requirements/nginx
@@ -9,6 +10,7 @@ services:
     ports: [ "443:443" ]
 
   wordpress:
+    image: "wordpress"
     env_file: .env
     restart: on-failure
     build: requirements/wordpress
@@ -22,6 +24,7 @@ services:
       - redis_password
 
   mariadb:
+    image: "mariadb"
     env_file: .env
     restart: on-failure
     build: requirements/mariadb
@@ -32,6 +35,7 @@ services:
       - db_root_password
 
   redis:
+    image: "redis"
     env_file: .env
     restart: on-failure
     build: requirements/bonus/redis/
@@ -40,27 +44,31 @@ services:
       - redis_password
 
   ftp-server:
+    image: "ftp-server"
     env_file: .env
     restart: on-failure
     build: requirements/bonus/ftp-server/
     networks: [ "network" ]
     volumes: [ "site:/srv/ftp/wordpress" ]
-    ports: ["21:21", "40000-40005:40000-40005"]
+    ports: [ "21:21", "40000-40005:40000-40005" ]
 
   static-site:
+    image: "static-site"
     env_file: .env
     restart: on-failure
     build: requirements/bonus/static-site/
     networks: [ "network" ]
-    ports: ["5000:5000"]
+    ports: [ "5000:5000" ]
 
   adminer:
+    image: "adminer"
     env_file: .env
     restart: on-failure
     build: requirements/bonus/adminer/
     networks: [ "network" ]
 
   redis-commander:
+    image: "redis-commander"
     env_file: .env
     restart: on-failure
     build: requirements/bonus/redis-commander/
